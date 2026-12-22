@@ -6,12 +6,17 @@ This repository serves as the project's technical documentation, progress log, a
 
 ## Project Overview
 
-The project has two main areas:
+The HomeLab follows five phases. Each phase builds on a working service or a test result from the previous one.
 
-1. **DevOps and multimedia infrastructure:** building a reproducible platform for self-hosted applications, media management, monitoring, backups, and automation.
-2. **Local LLM platform:** deploying and operating a Large Language Model as a real workload using DevOps practices.
+| Phase | Practical goal |
+|---|---|
+| [1. DevOps and multimedia](#phase-1--devops-and-multimedia-homelab) | Run Jellyfin with Docker Compose and verify that media and settings survive container recreation. |
+| [2. DevSecOps](#phase-2--devsecops) | Automate checks for secrets, vulnerable images, dependencies, and code changes. |
+| [3. Observability and SecOps](#phase-3--observability-and-secops) | Trace a test alert from detection through investigation and resolution. |
+| [4. Custom tools](#phase-4--custom-tools) | Turn a repeated investigation into a tested command-line tool. |
+| [5. Local LLM and AI security](#phase-5--local-llm-and-ai-security) | Operate a local model and test its answers, access boundaries, and generated code. |
 
-The goal is not merely to install tools or run services. Every component should be understood, implemented, verified, diagnosed, documented, and eventually automated.
+The first security exercise starts in Phase 1, before deploying Jellyfin. Phase 2 turns that manual check into a repeatable workflow.
 
 ## Objectives
 
@@ -169,9 +174,13 @@ This is a target architecture rather than a list of components to install immedi
 | Observability | Prometheus and Grafana | Planned |
 | Backups | Automated backups and restoration testing | Planned |
 | Security | Secrets management, permissions, and hardening | Planned |
+| DevSecOps | Trivy, Gitleaks, GitHub Actions, Dependabot, SonarQube, Ansible | Planned |
+| Security monitoring | Loki, Wazuh, Falco | To be evaluated |
+| Custom tools | Python and Bash, with TypeScript, Go, or Rust as needed | Planned |
+| AI security | Model evaluations, prompt injection tests, access checks, generated code review | Planned |
 | Automation | Reproducible scripts and operational workflows | Planned |
 
-# Part 1 — DevOps and Multimedia HomeLab
+# Phase 1 — DevOps and Multimedia HomeLab
 
 The original HomeLab is designed to operate real self-hosted services while developing practical DevOps skills.
 
@@ -212,7 +221,8 @@ Its functional goals include:
 
 ### Multimedia Services
 
-- [ ] Deploy Jellyfin.
+- [ ] Scan the selected Jellyfin image with Trivy. Review critical findings and record whether to update the image or proceed.
+- [ ] Deploy Jellyfin using the image digest reviewed in the scan.
 - [ ] Deploy qBittorrent.
 - [ ] Deploy Radarr.
 - [ ] Deploy Sonarr.
@@ -221,11 +231,57 @@ Its functional goals include:
 - [ ] Implement automated MKV processing.
 - [ ] Document operational and recovery procedures.
 
-# Part 2 — Local LLM Platform
+**Verification:** Recreate the Jellyfin container with its existing volumes and confirm that the library, settings, and playback still work.
 
-The second part of the project focuses on running and operating a local Large Language Model using DevOps practices.
+# Phase 2 — DevSecOps
 
-The goal is not simply to create a local chatbot. The LLM will be treated as a real infrastructure workload involving:
+Use the Jellyfin image scan as the first automated check. Keep private configuration and raw reports out of the public repository.
+
+## Repository and Deployment Checks
+
+- [ ] Run Gitleaks locally and in GitHub Actions. Verify detection with a synthetic test secret in an isolated fixture.
+- [ ] Run Trivy in GitHub Actions against the image digest in the public example configuration. Define which findings block deployment and how to review exceptions.
+- [ ] Configure Dependabot for GitHub Actions and supported dependency manifests. Review and test an update before merging it.
+- [ ] Evaluate SonarQube on the first supported automation scripts. Review flagged code and document one verified fix.
+- [ ] Use Ansible to apply a permissions baseline. Run it twice and verify that the second run reports no changes.
+
+**Verification:** Run the workflow against a failing test case and a corrected one. Confirm that the failed check blocks the deployment step and that the corrected case passes.
+
+# Phase 3 — Observability and SecOps
+
+## Observability
+
+- [ ] Deploy Prometheus.
+- [ ] Deploy Grafana.
+- [ ] Collect infrastructure and application metrics.
+- [ ] Create HomeLab dashboards.
+- [ ] Centralize service logs with Loki and compare them with Prometheus metrics in Grafana.
+- [ ] Document diagnostic procedures.
+
+## Security Operations
+
+- [ ] Evaluate Wazuh for host events and Falco for container runtime events. Check compatibility with the WSL2 kernel before selecting a deployment method.
+- [ ] Trigger a harmless event in a disposable test container and correlate the alert with the service logs.
+- [ ] Write a short incident report with the timeline, evidence, response, and recovery checks.
+
+**Verification:** Identify the affected service and explain the event from the collected evidence. Repeat the test after tuning the alert to check for missed detections.
+
+# Phase 4 — Custom Tools
+
+Build a command-line tool that summarizes sanitized scan results or log events from the previous phases.
+
+- [ ] Start with Python for parsing and tests. Use Bash to connect existing commands.
+- [ ] Cover clean reports, actionable findings, and malformed input with test fixtures and distinct exit codes.
+- [ ] Run the tests in GitHub Actions and verify that the summary omits sensitive values.
+- [ ] Evaluate TypeScript for API integrations, Go for a standalone binary, and Rust for a later systems programming exercise.
+
+**Verification:** Compare the tool's summary with a manually reviewed report and confirm that invalid input fails visibly.
+
+# Phase 5 — Local LLM and AI Security
+
+Run a local Large Language Model as a HomeLab service and evaluate it against the same operational evidence used in Phase 4.
+
+Operating the model will involve:
 
 - deployment;
 - containers;
@@ -387,6 +443,16 @@ Mistral
 - [ ] Manage the platform through Infrastructure as Code.
 - [ ] Define backup and restoration procedures.
 
+## AI Security and Evaluation
+
+- [ ] Build a small evaluation set from sanitized incidents. Define required facts, acceptable variations, and cases where the model should report insufficient evidence.
+- [ ] Repeat each case and record unsupported claims, missed facts, and differences across model versions.
+- [ ] Test prompt injection with synthetic instructions embedded in log entries. Verify that the model treats the entries as data.
+- [ ] Restrict the assistant to read-only test data and verify that access controls prevent unauthorized reads and changes.
+- [ ] Review generated code against requirements, run tests and security checks in isolation, and require human approval before using it in the HomeLab.
+
+**Verification:** Compare model answers with the expected facts and the Phase 4 tool's output. Record factual errors and access violations separately.
+
 ## Future HomeLab and LLM Integration
 
 The local LLM will initially operate as an independent HomeLab service. It will only be integrated with other components after the basic platform is stable and observable.
@@ -462,15 +528,6 @@ These integrations are future experiments and will not be implemented before the
 - [ ] Version operational scripts.
 - [ ] Add automatic configuration validation.
 - [ ] Implement CI/CD pipelines.
-
-## Observability
-
-- [ ] Deploy Prometheus.
-- [ ] Deploy Grafana.
-- [ ] Collect infrastructure and application metrics.
-- [ ] Create HomeLab dashboards.
-- [ ] Review and centralize relevant logs.
-- [ ] Document diagnostic procedures.
 
 ## Resilience and Security
 
