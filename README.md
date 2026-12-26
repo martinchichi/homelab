@@ -129,6 +129,7 @@ HomeLab
 │   ├── Radarr
 │   ├── Sonarr
 │   ├── Prowlarr
+│   ├── FFmpeg / ffprobe / MKVToolNix
 │   └── MKV Processing Automation
 │
 ├── Local AI Platform
@@ -164,7 +165,7 @@ This is a target architecture rather than a list of components to install immedi
 | Multimedia streaming | Jellyfin | Planned |
 | Download management | qBittorrent | Planned |
 | Media management | Radarr, Sonarr, Prowlarr | Planned |
-| Media automation | Automated MKV processing | Planned |
+| Media processing | FFmpeg, ffprobe, MKVToolNix; containerized processing and verification | Planned |
 | Local AI runtime | Ollama, llama.cpp, vLLM, or another justified option | To be evaluated |
 | Local language model | Qwen, Llama, Mistral, or another suitable model | To be evaluated |
 | AI user interface | Open WebUI or another justified option | Planned |
@@ -228,10 +229,17 @@ Its functional goals include:
 - [ ] Deploy Sonarr.
 - [ ] Deploy Prowlarr.
 - [ ] Integrate and verify the multimedia workflow.
-- [ ] Implement automated MKV processing.
+- [ ] Verify Jellyfin playback modes (Direct Play versus transcoding) and its bundled FFmpeg without adding an unnecessary separate installation.
+- [ ] Inspect media codecs, containers, streams, subtitles, and bitrate with ffprobe.
+- [ ] Practice FFmpeg remuxing, audio/video conversion, and compression on disposable sample files; compare quality, CPU usage, execution time, and output size.
+- [ ] Use MKVToolNix for track and subtitle management without unnecessary re-encoding.
+- [ ] Design a separate Docker-based FFmpeg processing job only when needed, with scoped input/output volumes and no automatic deletion of originals.
+- [ ] Automate selected MKV processing with Bash/Python; record logs, validate outputs, and handle failures safely.
 - [ ] Document operational and recovery procedures.
 
 **Verification:** Recreate the Jellyfin container with its existing volumes and confirm that the library, settings, and playback still work.
+
+**Media processing verification (planned):** Confirm ffprobe identifies streams correctly; inspect FFmpeg exit status and output with ffprobe; test playback in Jellyfin; compare source versus output size and quality. Conversion remains optional and must not replace or delete the source automatically.
 
 # Phase 2 — DevSecOps
 
@@ -481,6 +489,7 @@ An LLM should not replace a deterministic solution when a normal script or rule-
 
 ### Possible Multimedia Use Cases
 
+- propose FFmpeg conversion profiles based on ffprobe metadata and playback compatibility; require explicit approval before executing changes, and preserve originals;
 - interpret complex filenames;
 - analyze ambiguous metadata;
 - identify audio or subtitle tracks;
