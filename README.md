@@ -92,23 +92,25 @@ This repository documents both successful results and the reasoning, verificatio
 
 ## Current Status
 
-The initial environment preparation has reached the following state:
+The initial HomeLab environment is operational, and the first
+Docker Compose laboratory has been completed.
 
-- [x] Windows 10 configured as the host operating system.
-- [x] WSL2 enabled.
-- [x] Ubuntu 26.04 LTS installed.
-- [x] Docker Engine installed.
-- [x] Local Git repository created in `~/homelab`.
-- [x] Default branch configured as `main`.
-- [x] Initial commit created.
-- [x] GitHub CLI installed and authenticated.
-- [x] Local repository verified with a clean working tree.
-- [x] Decision made to publish the project as a public portfolio.
-- [x] Update this README.
-- [ ] Create the public GitHub repository.
-- [ ] Configure the `origin` remote.
-- [ ] Perform the first push.
-- [ ] Verify Docker Compose.
+- [x] Windows 10 configured with WSL2.
+- [x] Ubuntu 26.04 LTS installed and configured.
+- [x] Docker Engine installed and verified.
+- [x] Docker Compose installed and verified.
+- [x] Git and GitHub CLI configured.
+- [x] Public GitHub repository created: `martinchichi/homelab`.
+- [x] Local `main` branch connected to `origin/main`.
+- [x] Initial commits pushed successfully to GitHub.
+- [x] First Docker Compose laboratory created with Nginx.
+- [x] Compose configuration validated.
+- [x] Nginx container started and HTTP 200 response verified.
+- [x] Container logs inspected.
+- [x] Container lifecycle tested: up, stop, start, and down.
+- [x] Laboratory containers and network removed after testing.
+- [ ] Document and publish the Nginx laboratory.
+- [ ] Begin deploying the multimedia services stack.
 
 ## Project Architecture
 
@@ -206,13 +208,14 @@ Its functional goals include:
 - [x] Install Docker Engine.
 - [x] Initialize the local Git repository.
 - [x] Configure GitHub CLI.
-- [ ] Publish the repository on GitHub.
-- [ ] Verify Docker Compose.
+- [x] Publish the repository on GitHub.
+- [x] Verify Docker Compose.
 - [ ] Define the initial repository structure.
 - [ ] Add `.gitignore` and safe example configuration files.
 
 ### Container Platform
 
+- [x] Complete the first Docker Compose laboratory with Nginx (configuration, HTTP verification, logs, and container lifecycle).
 - [ ] Define Docker networks.
 - [ ] Define persistent volumes and storage locations.
 - [ ] Create reproducible Docker Compose configurations.
