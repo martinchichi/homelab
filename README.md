@@ -109,7 +109,7 @@ Docker Compose laboratory has been completed.
 - [x] Container logs inspected.
 - [x] Container lifecycle tested: up, stop, start, and down.
 - [x] Laboratory containers and network removed after testing.
-- [ ] Document and publish the Nginx laboratory.
+- [x] Document and publish the Nginx laboratory.
 - [ ] Begin deploying the multimedia services stack.
 
 ## Project Architecture
